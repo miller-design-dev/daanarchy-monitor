@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101411">
+<title>DaAnarchy Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#101411;--panel:#1a211c;--line:#303b33;--muted:#9ba99e;--green:#83e39b;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26392a 0,#101411 55%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#eef5ef;min-height:100vh;padding:22px 14px 40px}
+main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}.brand{font-weight:900;letter-spacing:.12em;font-size:18px}.tag{font-size:11px;color:var(--green);border:1px solid #42684a;border-radius:30px;padding:5px 9px;letter-spacing:.1em}
+.panel{background:linear-gradient(145deg,#202a22,#171d19);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 12px 35px #0003}
+.hero{padding:22px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.15em;font-weight:700}.count{font-size:clamp(42px,12vw,64px);line-height:1.05;font-weight:850;letter-spacing:-.06em;margin:8px 0;color:var(--green)}.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:6px 10px;background:#29342c;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #83e39b88}.offline .dot{background:var(--red);box-shadow:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#141a16;border:1px solid var(--line);border-radius:13px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:5px}.muted{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}select,button{font:inherit;color:#eef5ef;background:#263129;border:1px solid #435247;border-radius:10px;padding:10px 12px}button{cursor:pointer;font-weight:700}button:active{transform:scale(.98)}.grow{flex:1;min-width:150px}
+.players-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.players{display:grid;grid-template-columns:1fr 1fr;gap:8px}.player{display:flex;align-items:center;gap:9px;min-width:0;background:#141a16;border:1px solid #2b352e;border-radius:10px;padding:8px;font-size:13px}.player img{width:30px;height:30px;image-rendering:pixelated;border-radius:4px;background:#28332b}.player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--muted);font-size:13px;padding:12px 0;line-height:1.5}.foot{color:#849188;font-size:11px;line-height:1.6;text-align:center;margin:18px 8px}.bar{height:7px;border-radius:9px;background:#303a32;overflow:hidden;margin-top:13px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#4da969,#9cebb0);width:0}
+a{color:var(--green)}@media(max-width:390px){.players{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">DAANARCHY<span style="color:var(--green)"> / MONITOR</span></div><div class="tag">JAVA EDITION</div></header>
+<section class="panel hero">
+ <div class="eyebrow">LIVE SERVER STATUS</div>
+ <div class="count" id="count">-- / --</div>
+ <div class="sub" id="serverline">Connecting to DaAnarchy…</div>
+ <div class="bar"><i id="bar"></i></div>
+ <div style="margin-top:16px"><span class="pill" id="status"><i class="dot"></i><span id="statusText">CHECKING</span></span></div>
+</section>
+<section class="panel">
+ <div class="stats">
+  <div class="stat"><div class="eyebrow">PING / LATENCY</div><strong id="ping">—</strong><div class="muted">As reported by status provider</div></div>
+  <div class="stat"><div class="eyebrow">VERSION</div><strong id="version">—</strong><div class="muted">Server protocol</div></div>
+ </div>
+ <div style="margin-top:15px" class="muted">SERVER MESSAGE</div><div id="motd" style="margin-top:6px;line-height:1.5">Waiting for response…</div>
+</section>
+<section class="panel">
+ <div class="controls">
+  <div class="grow"><div class="eyebrow" style="margin-bottom:6px">REGIONAL ENTRANCE</div>
+   <select id="region" style="width:100%">
+    <option value="us.daanarchy.net">North America — us.daanarchy.net</option>
+    <option value="play.daanarchy.net">Main — play.daanarchy.net</option>
+    <option value="usc.daanarchy.net">Central America — usc.daanarchy.net</option>
+    <option value="india.daanarchy.net">India — india.daanarchy.net</option>
+    <option value="asia.daanarchy.net">Southeast Asia — asia.daanarchy.net</option>
+    <option value="ru.daanarchy.net">Russia — ru.daanarchy.net</option>
+   </select>
+  </div>
+  <button id="refresh">↻ Refresh</button>
+ </div>
+ <div class="muted" style="margin-top:10px" id="updated">Not yet updated</div>
+</section>
+<section class="panel">
+ <div class="players-head"><div><div class="eyebrow">PLAYER SAMPLE</div><div style="font-size:19px;font-weight:800;margin-top:3px">Names from server ping</div></div><span class="pill" id="sampleCount">0 names</span></div>
+ <div id="players" class="players"><div class="empty">Waiting for player sample…</div></div>
+ <div class="empty" id="sampleNote">This is only the sample the server/API exposes, not necessarily the complete in-game Tab list.</div>
+</section>
+<div class="foot">Auto-refreshes every 60 seconds. Counts and sample names may be cached by the data provider.<br>Player head images are provided by Crafatar. This is an independent fan-made monitor.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const API='https://api.mc-status.com/v1/status/java/';
+const SAMPLE_API='https://api.mcsrvstat.us/3/';
+let busy=false;
+function clean(v){return String(v??'').replace(/§[0-9a-fk-or]/gi,'').replace(/<[^>]*>/g,'').trim()}
+function playerList(d){
+ const p=d.players||{};
+ if(Array.isArray(p.list)) return p.list;
+ if(Array.isArray(p.sample)) return p.sample;
+ if(Array.isArray(d.players?.sample)) return d.players.sample;
+ return [];
+}
+function playerName(p){return typeof p==='string'?p:(p.name||p.username||'Unknown')}
+async function refresh(){
+ if(busy)return;busy=true;$('refresh').textContent='…';
+ const host=$('region').value;
+ try{
+  const r=await fetch(API+encodeURIComponent(host),{cache:'no-store'});
+  if(!r.ok)throw new Error('Status API returned HTTP '+r.status);
+  const d=await r.json();
+  if(!d.online){
+   $('count').textContent='OFFLINE';$('serverline').textContent=host;
+   $('status').classList.add('offline');$('statusText').textContent='OFFLINE';
+   $('ping').textContent='—';$('version').textContent='—';$('motd').textContent='The status provider could not reach this entrance.';
+   $('players').innerHTML='<div class="empty">No player sample available while offline.</div>';$('sampleCount').textContent='0 names';$('bar').style.width='0%';
+  }else{
+   const online=d.players?.online??0,max=d.players?.max??0;
+   $('count').textContent=online+' / '+max;$('serverline').textContent=host;
+   $('status').classList.remove('offline');$('statusText').textContent='ONLINE';
+   const latency=d.latency_ms??d.latency??d.ping;
+   $('ping').textContent=latency==null?'—':Math.round(Number(latency))+' ms';
+   $('version').textContent=d.version?.name||d.version||'—';
+   let motd=d.motd?.clean||d.motd?.raw||d.motd||'No server message supplied';
+   $('motd').textContent=Array.isArray(motd)?motd.map(clean).join(' '):clean(motd);
+   $('bar').style.width=(max?Math.min(100,online/max*100):0)+'%';
+   // MC-Status supplies the reliable status/count data. Ask a second provider
+   // for the Java ping sample, which may be absent if the server hides it.
+   let list=[];
+   try{
+    const sr=await fetch(SAMPLE_API+encodeURIComponent(host),{cache:'no-store'});
+    if(sr.ok){
+     const sd=await sr.json();
+     if(Array.isArray(sd.players?.list)) list=sd.players.list;
+    }
+   }catch(sampleError){ /* keep the main status panel working */ }
+   $('sampleCount').textContent=list.length+' names';
+   $('players').innerHTML='';
+   if(list.length){
+    for(const p of list){
+     const name=playerName(p);const uuid=typeof p==='object'?(p.uuid||''):'';
+     const id=uuid?uuid.replace(/-/g,''):encodeURIComponent(name);
+     const el=document.createElement('div');el.className='player';
+     const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=uuid?'https://crafatar.com/renders/head/'+id+'?overlay':'https://mc-heads.net/head/'+encodeURIComponent(name)+'/30';
+     img.onerror=()=>{img.onerror=null;img.src='https://mc-heads.net/avatar/'+encodeURIComponent(name)+'/30'};
+     const label=document.createElement('span');label.textContent=name;el.append(img,label);$('players').append(el);
+    }
+    $('sampleNote').textContent='Names are the sample returned by the server status ping. This may be only a partial list, not the full in-game Tab list.';
+   }else{
+    $('players').innerHTML='<div class="empty">No player names were returned by either status service.</div>';
+    $('sampleNote').textContent='DaAnarchy may be hiding or not sending its player sample. No public status checker can recover a full Tab list if the server does not expose it.';
+   }
+  }
+  $('updated').textContent='Last checked: '+new Date().toLocaleTimeString();
+ }catch(e){
+  $('status').classList.add('offline');$('statusText').textContent='CHECK FAILED';
+  $('serverline').textContent=host;$('motd').textContent=e.message+' — try again in a moment.';
+  $('players').innerHTML='<div class="empty">Could not retrieve the player sample.</div>';
+ }finally{busy=false;$('refresh').textContent='↻ Refresh'}
+}
+$('refresh').addEventListener('click',refresh);$('region').addEventListener('change',refresh);
+refresh();setInterval(refresh,60000);
+</script></body></html>
