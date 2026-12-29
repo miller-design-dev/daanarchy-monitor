@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>DaAnarchy Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#171717;--panel2:#202020;--line:#303030;--red:#ed2029;--muted:#929292;--white:#ededed;--pixel:'Pixelify Sans','Courier New',monospace;--body:'VT323',monospace}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:var(--white)}body{font-family:var(--body)}
+/* Compact 4x2 AnyWidget layout */
+#compact{height:min(100dvh,390px);width:100vw;min-height:0;margin:0 auto;padding:7px 9px 6px;display:grid;grid-template-rows:39px 70px minmax(0,1fr) 17px;gap:5px;align-content:center;background:radial-gradient(ellipse at 50% -30%,#242424 0,#101010 48%,#080808 100%);border:2px solid #292929;border-radius:19px;overflow:hidden;position:relative}
+#compact:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.15;background:linear-gradient(90deg,transparent 0 62%,#303030 62% 72%,transparent 72%),linear-gradient(0deg,transparent 0 80%,#292929 80% 100%);mask-image:linear-gradient(#000,transparent 55%)}
+.c-head,.c-stats,.c-players,.c-foot{position:relative;z-index:1;min-width:0}
+.c-head{display:flex;align-items:center;gap:8px;border-bottom:2px solid #5c171b;padding:0 3px 5px}
+.logo{width:34px;height:34px;object-fit:contain;flex:0 0 auto;image-rendering:auto;filter:drop-shadow(0 0 3px #ed202933)}
+.brand{font:700 clamp(15px,3.6vw,21px)/1 var(--pixel);color:var(--red);letter-spacing:0;white-space:nowrap;text-shadow:2px 2px #38090c}
+.online{margin-left:auto;display:flex;align-items:center;gap:5px;font:700 clamp(9px,2.5vw,13px)/1 var(--pixel);color:var(--red);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 7px #ed2029aa;flex:0 0 auto}.offline .dot{background:#777;box-shadow:none}.offline .online{color:#888}
+.c-stats{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-bottom:2px solid #64191e;padding:0 2px 4px}
+.c-stat{text-align:center;min-width:0}.c-stat:first-child{border-right:2px solid #7a1b22}
+.c-number{font:700 clamp(23px,6.5vw,36px)/.95 var(--pixel);color:var(--red);white-space:nowrap;letter-spacing:-1px}
+.c-number .max{color:#aaa}.c-label{font:400 clamp(8px,2.1vw,11px)/1.2 var(--pixel);color:#999;margin-top:5px;white-space:nowrap}
+.c-players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;min-height:0;align-content:center}
+.player{display:flex;align-items:center;gap:4px;min-width:0;min-height:0;padding:2px 4px;background:linear-gradient(145deg,#202020,#151515);border:1px solid #303030;border-radius:6px;box-shadow:inset 0 1px #ffffff08;overflow:hidden}
+.player img{width:clamp(20px,5.4vw,27px);height:clamp(20px,5.4vw,27px);object-fit:contain;flex:0 0 auto;image-rendering:pixelated;border-radius:3px;background:#292929}
+.player .name{font:400 clamp(9px,2.35vw,12px)/1 var(--body);color:#e4e4e4;white-space:nowrap;min-width:0;flex:1 1 auto;overflow:hidden;letter-spacing:0;text-shadow:1px 1px #000}
+.c-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#999;font:400 clamp(8px,2.1vw,11px)/1 var(--pixel);white-space:nowrap;min-width:0}
+.c-foot:before,.c-foot:after{content:"";height:2px;background:#7b1b21;flex:1;min-width:8px}.c-foot span{overflow:hidden;text-overflow:ellipsis}
+/* Full dashboard remains available at ?full=1 */
+#full{display:none;height:100dvh;overflow:auto;padding:18px 14px 30px;background:radial-gradient(ellipse at 50% -20%,#292020 0,#101010 55%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#eee}
+.full-main{max-width:650px;margin:auto}.full-top{display:flex;align-items:center;gap:10px;margin:5px 2px 18px}.full-logo{width:42px;height:42px;object-fit:contain}.full-brand{font-weight:900;letter-spacing:.08em;color:var(--red);font-size:18px}.tag{margin-left:auto;font-size:10px;color:#ef7777;border:1px solid #713238;border-radius:30px;padding:5px 9px;letter-spacing:.1em}
+.panel{background:linear-gradient(145deg,#202020,#151515);border:1px solid #333;border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 12px 35px #0005}.eyebrow{color:#999;font-size:11px;letter-spacing:.15em;font-weight:700}.count{font-size:clamp(42px,12vw,64px);line-height:1.05;font-weight:850;letter-spacing:-.06em;margin:8px 0;color:var(--red)}.sub,.muted{color:#999;font-size:13px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:6px 10px;background:#292020;font-size:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#121212;border:1px solid #333;border-radius:12px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:5px}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}select,button{font:inherit;color:#eee;background:#292020;border:1px solid #593035;border-radius:10px;padding:10px 12px}.grow{flex:1;min-width:150px}.players-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.full-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.full-players .player{padding:8px;font-size:13px}.full-players .player img{width:30px;height:30px}.empty{color:#999;font-size:13px;padding:12px 0;line-height:1.5}.foot{color:#888;font-size:11px;line-height:1.6;text-align:center;margin:18px 8px}.bar{height:7px;border-radius:9px;background:#333;overflow:hidden;margin-top:13px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#a51c24,#ff424b);width:0}
+body.full-mode{overflow:auto}body.full-mode #compact{display:none}body.full-mode #full{display:block}
+@media(max-height:350px){#compact{padding-top:4px;padding-bottom:4px;grid-template-rows:32px 58px minmax(0,1fr) 13px;gap:3px}.logo{width:28px;height:28px}.player img{width:19px;height:19px}.c-number{font-size:clamp(19px,5.5vw,30px)}}
+@media(max-width:390px){.full-players{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="compact" aria-label="DaAnarchy compact server monitor">
+ <header class="c-head" id="compactHead">
+  <img class="logo" src="https://daanarchy.net/logo.png" alt="DaAnarchy logo" onerror="this.style.display='none'">
+  <div class="brand">DaAnarchy</div>
+  <div class="online" id="cStatus"><i class="dot"></i><span id="cStatusText">CHECKING</span></div>
+ </header>
+ <section class="c-stats">
+  <div class="c-stat"><div class="c-number" id="cCount">-- / <span class="max">--</span></div><div class="c-label">PLAYERS ONLINE</div></div>
+  <div class="c-stat"><div class="c-number" id="cPing">— ms</div><div class="c-label">PING</div></div>
+ </section>
+ <section class="c-players" id="cPlayers" aria-label="Player sample">
+  <div class="empty">Loading players…</div>
+ </section>
+ <footer class="c-foot"><span id="cFoot">US ENTRANCE · FOLIA 26.3</span></footer>
+</section>
+
+<section id="full"><main class="full-main">
+ <header class="full-top"><img class="full-logo" src="https://daanarchy.net/logo.png" alt="DaAnarchy logo"><div class="full-brand">DaAnarchy / MONITOR</div><div class="tag">JAVA EDITION</div></header>
+ <section class="panel"><div class="eyebrow">LIVE SERVER STATUS</div><div class="count" id="fCount">-- / --</div><div class="sub" id="fServerline">Connecting to DaAnarchy…</div><div class="bar"><i id="fBar"></i></div><div style="margin-top:16px"><span class="pill" id="fStatus"><i class="dot"></i><span id="fStatusText">CHECKING</span></span></div></section>
+ <section class="panel"><div class="stats"><div class="stat"><div class="eyebrow">PING / LATENCY</div><strong id="fPing">—</strong><div class="muted">As reported by status provider</div></div><div class="stat"><div class="eyebrow">VERSION</div><strong id="fVersion">—</strong><div class="muted">Server protocol</div></div></div><div style="margin-top:15px" class="muted">SERVER MESSAGE</div><div id="fMotd" style="margin-top:6px;line-height:1.5">Waiting for response…</div></section>
+ <section class="panel"><div class="controls"><div class="grow"><div class="eyebrow" style="margin-bottom:6px">REGIONAL ENTRANCE</div><select id="region" style="width:100%"><option value="us.daanarchy.net">North America — us.daanarchy.net</option><option value="play.daanarchy.net">Main — play.daanarchy.net</option><option value="usc.daanarchy.net">Central America — usc.daanarchy.net</option><option value="india.daanarchy.net">India — india.daanarchy.net</option><option value="asia.daanarchy.net">Southeast Asia — asia.daanarchy.net</option><option value="ru.daanarchy.net">Russia — ru.daanarchy.net</option></select></div><button id="refresh">↻ Refresh</button></div><div class="muted" style="margin-top:10px" id="updated">Not yet updated</div></section>
+ <section class="panel"><div class="players-head"><div><div class="eyebrow">PLAYER SAMPLE</div><div style="font-size:19px;font-weight:800;margin-top:3px">Names from server ping</div></div><span class="pill" id="sampleCount">0 names</span></div><div id="fPlayers" class="full-players"><div class="empty">Waiting for player sample…</div></div><div class="empty" id="sampleNote">This is only the sample the server/API exposes, not necessarily the complete in-game Tab list.</div></section>
+ <div class="foot">Auto-refreshes every 60 seconds. Counts and sample names may be cached by the data provider.<br>Player head images are provided by Minecraft head services. This is an independent fan-made monitor.</div>
+ </main></section>
+<script>
+const $=id=>document.getElementById(id);const API='https://api.mc-status.com/v1/status/java/';const SAMPLE_API='https://api.mcsrvstat.us/3/';let busy=false;
+const fullMode=new URLSearchParams(location.search).get('full')==='1';if(fullMode)document.body.classList.add('full-mode');
+function clean(v){return String(v??'').replace(/§[0-9a-fk-or]/gi,'').replace(/<[^>]*>/g,'').trim()}
+function playerList(d){const p=d.players||{};if(Array.isArray(p.list))return p.list;if(Array.isArray(p.sample))return p.sample;return []}
+function playerName(p){return typeof p==='string'?p:(p.name||p.username||'Unknown')}
+const uuidCache=new Map();
+async function lookupUuid(name){if(uuidCache.has(name))return uuidCache.get(name);const task=(async()=>{for(const url of ['https://playerdb.co/api/player/minecraft/'+encodeURIComponent(name),'https://api.mojang.com/users/profiles/minecraft/'+encodeURIComponent(name)]){try{const r=await fetch(url,{mode:'cors',cache:'force-cache'});if(!r.ok)continue;const d=await r.json();const raw=d?.data?.player?.id||d?.id;if(raw&&/^[0-9a-f-]{32,36}$/i.test(raw))return raw.replace(/-/g,'')}catch(e){}}return null})();uuidCache.set(name,task);return task}
+function setHead(img,name,uuid){const id=uuid.replace(/-/g,'');img.src='https://mc-heads.net/avatar/'+id+'/32';img.onerror=()=>{img.onerror=null;img.src='https://crafatar.com/avatars/'+id+'?size=32&overlay'}}
+function makePlayer(p,compact){const name=playerName(p);const supplied=typeof p==='object'?(p.uuid||''):'';const el=document.createElement('div');el.className='player';const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src='';img.title=name;const label=document.createElement('span');label.className='name';label.textContent=name;el.append(img,label);if(supplied){setHead(img,name,supplied)}else{lookupUuid(name).then(uuid=>{if(uuid&&img.isConnected)setHead(img,name,uuid)}).catch(()=>{})}if(compact){requestAnimationFrame(()=>{let s=parseFloat(getComputedStyle(label).fontSize);while(label.scrollWidth>label.clientWidth&&s>6.5){s-=.35;label.style.fontSize=s+'px'}})}return el}
+function renderPlayers(list){const sample=list.slice(0,12);$('cPlayers').innerHTML='';$('fPlayers').innerHTML='';if(sample.length){sample.forEach(p=>{$('cPlayers').append(makePlayer(p,true));$('fPlayers').append(makePlayer(p,false))})}else{$('cPlayers').innerHTML='<div class="empty">No player sample</div>';$('fPlayers').innerHTML='<div class="empty">No player names were returned by either status service.</div>'}}
+function setStatus(online,text){$('cStatus').classList.toggle('offline',!online);$('cStatusText').textContent=text;$('fStatus').classList.toggle('offline',!online);$('fStatusText').textContent=text}
+async function refresh(){if(busy)return;busy=true;if($('refresh'))$('refresh').textContent='…';const host=$('region')?.value||'us.daanarchy.net';try{const r=await fetch(API+encodeURIComponent(host),{cache:'no-store'});if(!r.ok)throw new Error('Status API returned HTTP '+r.status);const d=await r.json();if(!d.online){$('cCount').innerHTML='OFFLINE';$('cPing').textContent='— ms';$('fCount').textContent='OFFLINE';$('fServerline').textContent=host;setStatus(false,'OFFLINE');$('fPing').textContent='—';$('fVersion').textContent='—';$('fMotd').textContent='The status provider could not reach this entrance.';$('fBar').style.width='0%';renderPlayers([])}else{const online=d.players?.online??0,max=d.players?.max??0;const latency=d.latency_ms??d.latency??d.ping;const ping=latency==null?'—':Math.round(Number(latency))+' ms';const version=d.version?.name||d.version||'—';$('cCount').innerHTML=online+' / <span class="max">'+max+'</span>';$('cPing').textContent=ping;setStatus(true,'ONLINE');$('fCount').textContent=online+' / '+max;$('fServerline').textContent=host;$('fPing').textContent=ping;$('fVersion').textContent=version;let motd=d.motd?.clean||d.motd?.raw||d.motd||'No server message supplied';$('fMotd').textContent=Array.isArray(motd)?motd.map(clean).join(' '):clean(motd);$('fBar').style.width=(max?Math.min(100,online/max*100):0)+'%';let list=[];try{const sr=await fetch(SAMPLE_API+encodeURIComponent(host),{cache:'no-store'});if(sr.ok){const sd=await sr.json();list=playerList(sd)}}catch(e){}renderPlayers(list);$('sampleCount').textContent=list.length+' names';$('sampleNote').textContent='Names are the sample returned by the server status ping. This may be only a partial list, not the full in-game Tab list.';$('cFoot').textContent='US ENTRANCE · '+String(version).toUpperCase()}
+$('updated').textContent='Last checked: '+new Date().toLocaleTimeString()}catch(e){setStatus(false,'CHECK FAILED');$('fServerline').textContent=host;$('fMotd').textContent=e.message+' — try again in a moment.';$('cCount').textContent='—';$('cPing').textContent='— ms'}finally{busy=false;if($('refresh'))$('refresh').textContent='↻ Refresh'}}
+if($('refresh'))$('refresh').addEventListener('click',refresh);if($('region'))$('region').addEventListener('change',refresh);refresh();setInterval(refresh,60000);
+</script>
+</body></html>
